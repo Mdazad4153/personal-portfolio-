@@ -1,0 +1,5 @@
+{
+  "name": "Portfolio Admin Panel",
+  "description": "A professional admin panel to manage the content of a personal portfolio website. It allows for adding, editing, and deleting content for all sections including Home, About, Skills, Projects, Timeline, and Contact.",
+  "requestFramePermissions": []
+}
