@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { auth, ADMIN_UID, signInWithEmailAndPassword, signOut } from '../firebase';
+import { auth, ADMIN_UID, signInWithEmailAndPassword, signOut } from '../lib/firebase';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');

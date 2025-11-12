@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Login from './components/Login';
 import Dashboard from './components/Dashboard';
-import { auth, ADMIN_UID, onAuthStateChanged, signOut } from './firebase';
+import { auth, ADMIN_UID, onAuthStateChanged, signOut } from './lib/firebase';
 import { useData } from './context/DataContext';
 
 const App: React.FC = () => {

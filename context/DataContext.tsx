@@ -1,7 +1,7 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
 import { PortfolioData } from '../types';
 import { initialData } from '../data/mockData';
-import { db, ref, set, onValue } from '../firebase';
+import { db, ref, set, onValue } from '../lib/firebase';
 
 interface DataContextType {
   data: PortfolioData | null;
