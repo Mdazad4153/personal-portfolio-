@@ -1,13 +1,12 @@
-
 import React, { useState } from 'react';
-import { Section } from '../types';
-import Sidebar from './Sidebar';
-import HomeEditor from './HomeEditor';
-import AboutEditor from './AboutEditor';
-import SkillsEditor from './SkillsEditor';
-import ProjectsEditor from './ProjectsEditor';
-import TimelineEditor from './TimelineEditor';
-import ContactEditor from './ContactEditor';
+import { Section } from '../types.ts';
+import Sidebar from './Sidebar.tsx';
+import HomeEditor from './HomeEditor.tsx';
+import AboutEditor from './AboutEditor.tsx';
+import SkillsEditor from './SkillsEditor.tsx';
+import ProjectsEditor from './ProjectsEditor.tsx';
+import TimelineEditor from './TimelineEditor.tsx';
+import ContactEditor from './ContactEditor.tsx';
 
 interface DashboardProps {
     onLogout: () => void;

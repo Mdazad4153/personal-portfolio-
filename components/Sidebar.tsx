@@ -1,8 +1,7 @@
-
 import React from 'react';
-import { Section } from '../types';
-import { useData } from '../context/DataContext';
-import { HomeIcon, UserIcon, CodeIcon, BriefcaseIcon, ClockIcon, MailIcon, LogoutIcon, CloudUploadIcon } from './ui/Icons';
+import { Section } from '../types.ts';
+import { useData } from '../context/DataContext.tsx';
+import { HomeIcon, UserIcon, CodeIcon, BriefcaseIcon, ClockIcon, MailIcon, LogoutIcon, CloudUploadIcon, CheckCircleIcon, AlertTriangleIcon, SpinnerIcon } from './ui/Icons.tsx';
 
 interface SidebarProps {
   activeSection: Section;
@@ -19,9 +18,29 @@ const sections: { name: Section; icon: React.ReactNode }[] = [
   { name: 'Contact', icon: <MailIcon /> },
 ];
 
-const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, onLogout }) => {
-  const { syncToFirebase, isSyncing } = useData();
 
+const SyncStatusIndicator: React.FC = () => {
+    const { syncStatus } = useData();
+
+    const statusMap = {
+        idle: { icon: <CloudUploadIcon />, text: 'Ready to sync', color: 'text-text-secondary' },
+        syncing: { icon: <SpinnerIcon />, text: 'Syncing...', color: 'text-primary' },
+        success: { icon: <CheckCircleIcon />, text: 'All changes saved', color: 'text-green-500' },
+        error: { icon: <AlertTriangleIcon />, text: 'Sync Error', color: 'text-red-500' },
+    };
+    
+    const { icon, text, color } = statusMap[syncStatus];
+
+    return (
+        <div className={`flex items-center w-full p-3 rounded-lg ${color} transition-colors`}>
+            {icon}
+            <span className="hidden md:inline ml-4 font-medium">{text}</span>
+        </div>
+    );
+};
+
+
+const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, onLogout }) => {
   return (
     <aside className="w-16 md:w-64 bg-surface shadow-md flex flex-col transition-all duration-300">
       <div className="p-4 border-b border-gray-200">
@@ -48,14 +67,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeSection, setActiveSection, onLo
         </ul>
       </nav>
       <div className="p-2 border-t border-gray-200 space-y-2">
-        <button
-            onClick={syncToFirebase}
-            disabled={isSyncing}
-            className="flex items-center w-full p-3 rounded-lg transition-colors text-white bg-green-500 hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:bg-gray-400 disabled:cursor-not-allowed"
-        >
-            <CloudUploadIcon />
-            <span className="hidden md:inline ml-4 font-medium">{isSyncing ? 'Syncing...' : 'Sync All Changes'}</span>
-        </button>
+        <SyncStatusIndicator />
         <button
             onClick={onLogout}
             className="flex items-center w-full p-3 rounded-lg transition-colors text-text-secondary hover:bg-gray-100"

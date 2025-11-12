@@ -1,17 +1,25 @@
-import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
-import { PortfolioData } from '../types';
-import { initialData } from '../data/mockData';
-import { db, ref, set, onValue } from '../lib/firebase';
+import React, { createContext, useState, useContext, ReactNode, useEffect, useRef, useCallback } from 'react';
+import { PortfolioData } from '../types.ts';
+import { initialData } from '../data/mockData.ts';
+import { db, ref, set, onValue } from '../lib/firebase.ts';
+
+type SyncStatus = 'idle' | 'syncing' | 'success' | 'error';
+export type ToastType = 'success' | 'error';
+export interface Toast {
+  message: string;
+  type: ToastType;
+}
 
 interface DataContextType {
   data: PortfolioData | null;
   loading: boolean;
-  isSyncing: boolean;
+  syncStatus: SyncStatus;
+  toast: Toast | null;
+  setToast: (toast: Toast | null) => void;
   updateData: (section: keyof PortfolioData, newData: any) => void;
   addItem: <T>(section: keyof PortfolioData, item: T) => void;
   updateItem: <T extends {id: string}>(section: keyof PortfolioData, updatedItem: T) => void;
   deleteItem: (section: keyof PortfolioData, itemId: string) => void;
-  syncToFirebase: () => Promise<void>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -19,7 +27,24 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [data, setData] = useState<PortfolioData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [toast, setToast] = useState<Toast | null>(null);
+  const debounceTimer = useRef<number | null>(null);
+
+  const syncToFirebase = useCallback(async (dataToSync: PortfolioData) => {
+    if (!dataToSync) return;
+    setSyncStatus('syncing');
+    const portfolioRef = ref(db, 'portfolio');
+    try {
+      await set(portfolioRef, dataToSync);
+      setSyncStatus('success');
+    } catch (error) {
+      console.error("Firebase sync failed:", error);
+      setSyncStatus('error');
+      setToast({ message: 'Failed to save changes.', type: 'error' });
+    }
+  }, []);
 
   useEffect(() => {
     const portfolioRef = ref(db, 'portfolio');
@@ -29,68 +54,76 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       if (dbData) {
         setData(dbData);
       } else {
-        // If no data exists, initialize it with mock data
         set(portfolioRef, initialData);
         setData(initialData);
       }
       setLoading(false);
+      setIsInitialLoad(false);
     });
 
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (isInitialLoad) return;
+
+    if (debounceTimer.current) {
+        clearTimeout(debounceTimer.current);
+    }
+    
+    if (data) {
+        setSyncStatus('idle');
+        debounceTimer.current = window.setTimeout(() => {
+            syncToFirebase(data);
+        }, 1500); // Auto-save after 1.5 seconds of inactivity
+    }
+
+    return () => {
+        if(debounceTimer.current) clearTimeout(debounceTimer.current);
+    }
+  }, [data, isInitialLoad, syncToFirebase]);
+
   const updateData = (section: keyof PortfolioData, newData: any) => {
-    if (!data) return;
-    setData(prev => ({...prev!, [section]: newData }));
+    setData(prev => (prev ? { ...prev, [section]: newData } : null));
   };
   
   const addItem = <T,>(section: keyof PortfolioData, item: T) => {
-    if (!data) return;
-    const sectionData = data[section];
-    if (Array.isArray(sectionData)) {
-      const newArray = [...sectionData, item];
-      updateData(section, newArray);
-    }
+    setData(prev => {
+        if (!prev) return null;
+        const sectionData = prev[section];
+        if (Array.isArray(sectionData)) {
+            return { ...prev, [section]: [...sectionData, item] };
+        }
+        return prev;
+    });
   };
   
   const updateItem = <T extends {id: string},>(section: keyof PortfolioData, updatedItem: T) => {
-    if (!data) return;
-    const sectionData = data[section];
-    if (Array.isArray(sectionData)) {
-      const newArray = sectionData.map(item => item.id === updatedItem.id ? updatedItem : item);
-      updateData(section, newArray);
-    }
+    setData(prev => {
+        if (!prev) return null;
+        const sectionData = prev[section];
+        if (Array.isArray(sectionData)) {
+            const newArray = sectionData.map(item => item.id === updatedItem.id ? updatedItem : item);
+            return { ...prev, [section]: newArray };
+        }
+        return prev;
+    });
   };
 
   const deleteItem = (section: keyof PortfolioData, itemId: string) => {
-     if (!data) return;
-     const sectionData = data[section];
-     if (Array.isArray(sectionData)) {
-      const newArray = sectionData.filter(item => item.id !== itemId);
-      updateData(section, newArray);
-     }
-  };
-
-  const syncToFirebase = async () => {
-    if (!data) {
-        alert('No data to sync.');
-        return;
-    }
-    setIsSyncing(true);
-    const portfolioRef = ref(db, 'portfolio');
-    try {
-        await set(portfolioRef, data);
-        alert('✅ Data synced to Firebase successfully!');
-    } catch (error) {
-        console.error("Firebase sync failed:", error);
-        alert('❌ Failed to sync data. Check the console for errors.');
-    } finally {
-        setIsSyncing(false);
-    }
+     setData(prev => {
+        if (!prev) return null;
+        const sectionData = prev[section];
+        if (Array.isArray(sectionData)) {
+            const newArray = sectionData.filter(item => item.id !== itemId);
+            return { ...prev, [section]: newArray };
+        }
+        return prev;
+    });
   };
 
   return (
-    <DataContext.Provider value={{ data, loading, isSyncing, updateData, addItem, updateItem, deleteItem, syncToFirebase }}>
+    <DataContext.Provider value={{ data, loading, syncStatus, toast, setToast, updateData, addItem, updateItem, deleteItem }}>
       {children}
     </DataContext.Provider>
   );

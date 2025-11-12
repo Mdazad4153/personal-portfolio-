@@ -1,5 +1,4 @@
-
-import { PortfolioData } from '../types';
+import { PortfolioData } from '../types.ts';
 
 export const initialData: PortfolioData = {
   home: {

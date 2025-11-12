@@ -1,48 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { useData } from '../context/DataContext';
-import { HomeData } from '../types';
-import Input from './ui/Input';
-import Button from './ui/Button';
+import React from 'react';
+import { useData } from '../context/DataContext.tsx';
+import Input from './ui/Input.tsx';
 
 const HomeEditor: React.FC = () => {
   const { data, updateData } = useData();
-  const [formData, setFormData] = useState<HomeData | null>(null);
-
-  useEffect(() => {
-    if (data) {
-      setFormData(data.home);
-    }
-  }, [data]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!formData) return;
+    if (!data) return;
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev!, [name]: value }));
+    updateData('home', { ...data.home, [name]: value });
   };
 
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData) return;
-    updateData('home', formData);
-    alert('Home section updated successfully!');
-  };
-
-  if (!formData) {
+  if (!data) {
     return <div>Loading...</div>
   }
 
   return (
     <div>
       <h2 className="text-2xl font-bold mb-6 text-text-primary">Edit Home Section</h2>
-      <form onSubmit={handleSave} className="p-6 bg-surface rounded-xl shadow-lg space-y-4">
-        <Input label="Your Name" name="name" value={formData.name} onChange={handleChange} />
-        <Input label="Title" name="title" value={formData.title} onChange={handleChange} />
-        <Input label="Subtitle" name="subtitle" value={formData.subtitle} onChange={handleChange} />
-        <Input label="Resume URL" name="resumeUrl" value={formData.resumeUrl} onChange={handleChange} />
-        <div className="flex justify-end">
-          <Button type="submit">Save Changes</Button>
-        </div>
-      </form>
+      <div className="p-6 bg-surface rounded-xl shadow-lg space-y-6">
+        <Input label="Your Name" name="name" value={data.home.name} onChange={handleChange} />
+        <Input label="Title" name="title" value={data.home.title} onChange={handleChange} />
+        <Input label="Subtitle" name="subtitle" value={data.home.subtitle} onChange={handleChange} />
+        <Input label="Resume URL" name="resumeUrl" value={data.home.resumeUrl} onChange={handleChange} />
+      </div>
     </div>
   );
 };

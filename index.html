@@ -1,40 +1,49 @@
-
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfolio Admin Panel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              'primary': '#007BFF',
-              'primary-light': '#E6F2FF',
-              'secondary': '#6C757D',
-              'background': '#F8FAFC',
-              'surface': '#FFFFFF',
-              'text-primary': '#212529',
-              'text-secondary': '#495057',
-            },
-          },
-        },
-      }
-    </script>
-  <script type="importmap">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD Azad Ansari | Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script type="importmap">
 {
   "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
     "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0"
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
   }
 }
 </script>
 </head>
-  <body class="bg-background text-text-primary">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
+<body>
+    <div id="loader" class="loader-container">
+        <div class="loader"></div>
+        <p>Loading Portfolio...</p>
+    </div>
+
+    <div id="portfolio-content" class="hidden">
+        <!-- Home Section -->
+        <section id="home" class="home-section"></section>
+
+        <!-- About Section -->
+        <section id="about" class="container"></section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="container"></section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="container"></section>
+
+        <!-- Timeline Section -->
+        <section id="timeline" class="container"></section>
+
+        <!-- Contact Section -->
+        <footer id="contact" class="contact-section"></footer>
+    </div>
+    
+    <script type="module" src="./portfolio.js"></script>
+</body>
 </html>

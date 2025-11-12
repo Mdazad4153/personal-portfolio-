@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import Login from './components/Login';
-import Dashboard from './components/Dashboard';
-import { auth, ADMIN_UID, onAuthStateChanged, signOut } from './lib/firebase';
-import { useData } from './context/DataContext';
+import Login from './components/Login.tsx';
+import Dashboard from './components/Dashboard.tsx';
+import { auth, ADMIN_UID, onAuthStateChanged, signOut } from './lib/firebase.ts';
+import { useData } from './context/DataContext.tsx';
+import Toast from './components/ui/Toast.tsx';
 
 const App: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
@@ -37,6 +38,7 @@ const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-background font-sans">
       {isAuthenticated ? <Dashboard onLogout={handleLogout} /> : <Login />}
+      <Toast />
     </div>
   );
 };

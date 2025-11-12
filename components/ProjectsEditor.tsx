@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { useData } from '../context/DataContext';
-import { Project } from '../types';
-import Button from './ui/Button';
-import Modal from './ui/Modal';
-import Input from './ui/Input';
-import Textarea from './ui/Textarea';
-import { EditIcon, TrashIcon } from './ui/Icons';
+import { useData } from '../context/DataContext.tsx';
+import { Project } from '../types.ts';
+import Button from './ui/Button.tsx';
+import Modal from './ui/Modal.tsx';
+import Input from './ui/Input.tsx';
+import Textarea from './ui/Textarea.tsx';
+import TagInput from './ui/TagInput.tsx';
+import { EditIcon, TrashIcon } from './ui/Icons.tsx';
 
 const ProjectForm: React.FC<{ project?: Project; onSave: (project: Project) => void; onCancel: () => void; }> = ({ project, onSave, onCancel }) => {
   const [formData, setFormData] = useState<Project>(project || {
@@ -22,8 +23,8 @@ const ProjectForm: React.FC<{ project?: Project; onSave: (project: Project) => v
     }
   };
 
-  const handleTagsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData(prev => ({ ...prev, tags: e.target.value.split(',').map(tag => tag.trim()) }));
+  const handleTagsChange = (newTags: string[]) => {
+    setFormData(prev => ({ ...prev, tags: newTags }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -37,10 +38,10 @@ const ProjectForm: React.FC<{ project?: Project; onSave: (project: Project) => v
         <Input label="Title" name="title" value={formData.title} onChange={handleChange} required />
         <Textarea label="Description" name="description" value={formData.description} onChange={handleChange} required />
         <Input label="Image URL" name="imageUrl" value={formData.imageUrl} onChange={handleChange} required />
-        <Input label="Tags (comma separated)" name="tags" value={formData.tags.join(', ')} onChange={handleTagsChange} />
+        <TagInput label="Tags" tags={formData.tags} onTagsChange={handleTagsChange} placeholder="Add a tag and press Enter..."/>
         <Input label="Demo URL" name="demoUrl" value={formData.demoUrl} onChange={handleChange} />
         <Input label="Repo URL" name="repoUrl" value={formData.repoUrl} onChange={handleChange} />
-        <label className="flex items-center space-x-2">
+        <label className="flex items-center space-x-2 cursor-pointer">
             <input type="checkbox" name="isFeatured" checked={!!formData.isFeatured} onChange={handleChange} className="form-checkbox h-4 w-4 text-primary rounded"/>
             <span>Featured Project</span>
         </label>
@@ -53,7 +54,7 @@ const ProjectForm: React.FC<{ project?: Project; onSave: (project: Project) => v
 }
 
 const ProjectsEditor: React.FC = () => {
-  const { data, addItem, updateItem, deleteItem } = useData();
+  const { data, addItem, updateItem, deleteItem, setToast } = useData();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | undefined>(undefined);
 
@@ -75,15 +76,18 @@ const ProjectsEditor: React.FC = () => {
   const handleDeleteClick = (id: string) => {
       if(window.confirm('Are you sure you want to delete this project?')) {
           deleteItem('projects', id);
+          setToast({ message: 'Project deleted.', type: 'success' });
       }
   }
 
   const handleSave = (project: Project) => {
-    if (editingProject) {
+    const isEditing = !!editingProject;
+    if (isEditing) {
       updateItem('projects', project);
     } else {
       addItem('projects', project);
     }
+    setToast({ message: `Project ${isEditing ? 'updated' : 'added'} successfully!`, type: 'success' });
     setIsModalOpen(false);
     setEditingProject(undefined);
   };
@@ -94,22 +98,29 @@ const ProjectsEditor: React.FC = () => {
         <h2 className="text-2xl font-bold text-text-primary">Edit Projects Section</h2>
         <Button onClick={handleAddClick}>Add Project</Button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {projects.map(project => (
-          <div key={project.id} className="bg-surface rounded-xl shadow-lg p-6">
-            <img src={project.imageUrl} alt={project.title} className="w-full h-40 object-cover rounded-lg mb-4" />
-            <h3 className="text-xl font-bold">{project.title} {project.isFeatured && <span className="text-xs bg-yellow-200 text-yellow-800 font-semibold px-2 py-1 rounded-full ml-2">Featured</span>}</h3>
-            <p className="text-text-secondary mt-2 mb-4 h-20 overflow-auto">{project.description}</p>
-            <div className="flex flex-wrap gap-2 mb-4">
-                {project.tags.map(tag => <span key={tag} className="text-xs bg-primary-light text-primary font-medium px-2 py-1 rounded-full">{tag}</span>)}
+      {projects.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {projects.map(project => (
+            <div key={project.id} className="bg-surface rounded-xl shadow-lg p-6 flex flex-col">
+                <img src={project.imageUrl} alt={project.title} className="w-full h-40 object-cover rounded-lg mb-4" />
+                <h3 className="text-xl font-bold">{project.title} {project.isFeatured && <span className="text-xs bg-yellow-200 text-yellow-800 font-semibold px-2 py-1 rounded-full ml-2">Featured</span>}</h3>
+                <p className="text-text-secondary mt-2 mb-4 text-sm flex-grow">{project.description}</p>
+                <div className="flex flex-wrap gap-2 mb-4">
+                    {project.tags.map(tag => <span key={tag} className="text-xs bg-primary-light text-primary font-medium px-2 py-1 rounded-full">{tag}</span>)}
+                </div>
+                <div className="flex justify-end gap-2 mt-auto">
+                <Button variant="outline" size="sm" onClick={() => handleEditClick(project)}><EditIcon /> Edit</Button>
+                <Button variant="danger" size="sm" onClick={() => handleDeleteClick(project.id)}><TrashIcon /> Delete</Button>
+                </div>
             </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => handleEditClick(project)}><EditIcon /> Edit</Button>
-              <Button variant="danger" size="sm" onClick={() => handleDeleteClick(project.id)}><TrashIcon /> Delete</Button>
-            </div>
-          </div>
-        ))}
-      </div>
+            ))}
+        </div>
+      ) : (
+         <div className="text-center py-12 bg-surface rounded-xl shadow-lg">
+          <p className="text-text-secondary">No projects yet.</p>
+          <p className="text-sm text-text-secondary">Click "Add Project" to get started.</p>
+        </div>
+      )}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
         <ProjectForm project={editingProject} onSave={handleSave} onCancel={() => setIsModalOpen(false)} />
       </Modal>

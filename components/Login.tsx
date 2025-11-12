@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { auth, ADMIN_UID, signInWithEmailAndPassword, signOut } from '../lib/firebase';
-import { LogoIcon } from './ui/Icons';
+import { auth, ADMIN_UID, signInWithEmailAndPassword, signOut } from '../lib/firebase.ts';
+import { LogoIcon } from './ui/Icons.tsx';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');

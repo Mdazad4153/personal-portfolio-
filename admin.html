@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'primary': '#007BFF',
+              'primary-light': '#E6F2FF',
+              'secondary': '#6C757D',
+              'background': '#F8FAFC',
+              'surface': '#FFFFFF',
+              'text-primary': '#212529',
+              'text-secondary': '#495057',
+            },
+            keyframes: {
+              'slide-in-right': {
+                '0%': { transform: 'translateX(100%)', opacity: '0' },
+                '100%': { transform: 'translateX(0)', opacity: '1' },
+              },
+              'spin': {
+                'from': { transform: 'rotate(0deg)' },
+                'to': { transform: 'rotate(360deg)' },
+              },
+            },
+            animation: {
+              'slide-in-right': 'slide-in-right 0.5s ease-out forwards',
+              'spin': 'spin 1s linear infinite',
+            }
+          },
+        },
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0"
+  }
+}
+</script>
+<!-- Add Babel for in-browser transpilation -->
+<script src="https://unpkg.com/@babel/preset-typescript@7.24.7/dist/preset-typescript.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+  <body class="bg-background text-text-primary">
+    <div id="root"></div>
+    <script type="text/babel" data-presets="typescript,react" src="./admin.tsx"></script>
+  </body>
+</html>
