@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { auth, ADMIN_UID, signInWithEmailAndPassword, signOut } from '../lib/firebase';
+import { LogoIcon } from './ui/Icons';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -21,9 +22,25 @@ const Login: React.FC = () => {
         await signOut(auth);
       }
       // onAuthStateChanged in App.tsx will handle the redirect for the admin.
-    } catch (error) {
-      setError("Invalid email or password.");
-      console.error(error);
+    } catch (err: any) {
+      let errorMessage = "An unexpected error occurred. Please try again.";
+      if (err.code) {
+        switch (err.code) {
+          case 'auth/invalid-credential':
+          case 'auth/user-not-found':
+          case 'auth/wrong-password':
+            errorMessage = "Invalid credentials. Please check your email and password.";
+            break;
+          case 'auth/too-many-requests':
+            errorMessage = "Access to this account has been temporarily disabled due to many failed login attempts. Please try again later.";
+            break;
+          default:
+            errorMessage = `Login failed. Please try again.`;
+            break;
+        }
+      }
+      setError(errorMessage);
+      console.error("Login Error:", err);
     } finally {
       setIsLoading(false);
     }
@@ -33,7 +50,9 @@ const Login: React.FC = () => {
     <div className="flex items-center justify-center min-h-screen">
       <div className="w-full max-w-md p-8 space-y-8 bg-surface rounded-xl shadow-lg">
         <div className="text-center">
-            <h1 className="text-3xl font-bold text-primary">MD Azad.</h1>
+            <div className="flex justify-center mb-2">
+              <LogoIcon />
+            </div>
             <p className="mt-2 text-text-secondary">Admin Panel Login</p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
